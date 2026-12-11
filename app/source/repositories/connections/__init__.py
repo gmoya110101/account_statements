@@ -1,0 +1,1 @@
+"""Connection utilities for the application."""
