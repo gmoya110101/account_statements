@@ -1,1 +1,1 @@
-"""Notifier executor."""
+"""Notifier jobs for handling account statements."""

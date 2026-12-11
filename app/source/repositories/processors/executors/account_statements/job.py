@@ -1,55 +1,43 @@
-"""Job for downloading images from dashboard data and sending them via Telegram."""
-
-from typing import Any
+"""Job for downloading dashboard images and sending them via Telegram."""
 
 from app.source.repositories.base.models import Debtor
 from app.source.repositories.commons.utils import (
-    DATE_FORMAT,
     create_local_dir,
     current_datetime,
     save_file_in_local,
 )
-from app.source.repositories.processors.base import BaseProcessorJob
 from app.source.repositories.processors.downloader.job import DownloaderJob
-from app.source.repositories.processors.executors.account_statement.schema import (
+from app.source.repositories.processors.executors.account_statements.schema import (
     AccountStatementJobSettings,
 )
-from app.source.repositories.processors.sender.telegram.job import (
-    TelegramSenderJob,
-)
+from app.source.repositories.processors.executors.base import BaseExecutorJob
 from app.source.repositories.processors.sender.telegram.models import (
     DataModel,
     FilesModel,
 )
 
-current_date = current_datetime()
-date_str = current_date.strftime(format=DATE_FORMAT)
+_DATE_FORMAT = "%Y-%m-%d"
 
 
-class AccountStatementJob(BaseProcessorJob):
+class AccountStatementJob(BaseExecutorJob):
     def __init__(self, settings: AccountStatementJobSettings | dict):
         super().__init__(settings)
         self.settings: AccountStatementJobSettings
         self.downloader: DownloaderJob = self._set_downloader()
-        self.sender: TelegramSenderJob = self._set_sender()
 
     def _set_downloader(self) -> DownloaderJob:
         """Set the downloader job."""
         return DownloaderJob(settings=self.settings.downloader)
 
-    def _set_sender(self) -> TelegramSenderJob:
-        """Set the sender job."""
-        return TelegramSenderJob(settings=self.settings.sender)
-
     def _save_image_in_local(self, image: bytes, debtor_name: str) -> None:
         """Save the downloaded image in local storage."""
 
         base_path = self.settings.save_local.path
-        path = base_path / date_str
+        path = base_path / current_datetime().strftime(format=_DATE_FORMAT)
 
         create_local_dir(path)
         self.logger(f"{self}: Saving image for debtor {debtor_name} in {path}.")
-        full_path: str = path / f"{debtor_name}.jpg"
+        full_path = path / f"{debtor_name}.jpg"
         save_file_in_local(full_path, image)
 
     def _send_message(self, debtor: Debtor, image: bytes) -> None:
@@ -76,24 +64,6 @@ class AccountStatementJob(BaseProcessorJob):
                 debtor=debtor.name,
             )
             if self.settings.save_local:
-                self._save_image_in_local(image=image, debtor=debtor)
+                self._save_image_in_local(image=image, debtor_name=debtor.name)
+                continue
             self._send_message(debtor=debtor, image=image)
-
-    def execute(
-        self,
-        debtors: list[Debtor | dict[str, str]],
-        **_kwargs: Any,
-    ) -> None:
-        """Execute the executor job."""
-
-        if not debtors:
-            self.logger(f"{self}: No debtors to process.", level="warning")
-            return
-
-        if isinstance(debtors[0], dict):
-            self.logger(f"{self}: Converting debtors to Debtor objects.")
-            debtors = [Debtor(**debtor) for debtor in debtors]
-
-        self.logger(f"{self}: Executor job started.")
-        self._process(debtors=debtors)
-        self.logger(f"{self}: Executor job completed.")
