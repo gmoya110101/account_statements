@@ -1,1 +1,1 @@
-"""Global settings for the project."""
+"""Global application settings."""

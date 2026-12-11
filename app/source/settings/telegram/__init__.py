@@ -1,1 +1,1 @@
-"""Telegram settings for the project."""
+"""Telegram infrastructure for the project."""

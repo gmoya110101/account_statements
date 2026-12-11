@@ -1,10 +1,9 @@
-"""Global settings schema definitions."""
+"""Global application settings schema."""
 
 from app.source.settings.base import BaseAppSettings
 
 
 class GlobalSettings(BaseAppSettings, env_prefix="GLOBAL_"):
-    """Global settings."""
+    """Settings shared by application use cases."""
 
-    DEBTORS: list[dict[str, str]]
-    """List of debtors."""
+    DEBTORS: list[int]
