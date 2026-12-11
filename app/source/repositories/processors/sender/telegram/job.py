@@ -5,13 +5,13 @@ from typing import Any
 import requests
 
 from app.source.repositories.commons.utils import validate_response
-from app.source.repositories.processors.sender.base import Base
+from app.source.repositories.processors.sender.base import BaseSenderJob
 from app.source.repositories.processors.sender.telegram.schema import (
     TelegramSenderJobSettings,
 )
 
 
-class TelegramSenderJob(Base):
+class TelegramSenderJob(BaseSenderJob):
     def __init__(self, settings: TelegramSenderJobSettings | dict, **kwargs: Any):
         super().__init__(settings=settings, **kwargs)
         self.settings: TelegramSenderJobSettings

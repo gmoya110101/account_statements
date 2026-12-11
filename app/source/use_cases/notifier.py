@@ -19,7 +19,7 @@ def main() -> None:
     telegram_base_url = settings.telegram.URL
     telegram_endpoint = settings.telegram.ENDPOINT
     telegram_token = settings.telegram.TOKEN
-    telegram_message= settings.telegram.MESSAGE
+    telegram_message = settings.telegram.MESSAGE
 
     debtors = settings.global_vars.DEBTORS
 
@@ -31,9 +31,21 @@ def main() -> None:
                 "token": telegram_token,
                 "message": telegram_message,
             },
+            "reader":{
+                "connection":{
+                    "host": settings.postgres.HOST,
+                    "port": settings.postgres.PORT,
+                    "user": settings.postgres.USER,
+                    "password": settings.postgres.PASSWORD,
+                    "database": settings.postgres.DATABASE,
+                    "sslmode": settings.postgres.SSL_MODE
+                },
+                "table": settings.postgres.TABLE,
+                "schema_name": settings.postgres.SCHEMA
+            }
         }
     )
-    job.execute(debtors=debtors)
+    job.execute(debtor_ids=debtors)
 
 if __name__ == "__main__":
     """Execute the notifier job."""

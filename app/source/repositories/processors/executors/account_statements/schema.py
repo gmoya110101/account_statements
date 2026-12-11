@@ -7,10 +7,7 @@ from pydantic import BaseModel, model_validator
 from app.source.repositories.processors.downloader.schema import (
     DownloaderJobSettings,
 )
-from app.source.repositories.processors.schema import BaseProcessorJobSettings
-from app.source.repositories.processors.sender.telegram.schema import (
-    TelegramSenderJobSettings,
-)
+from app.source.repositories.processors.executors.schema import BaseExecutorJobSettings
 
 
 class SaveLocalSettings(BaseModel):
@@ -26,9 +23,8 @@ class SaveLocalSettings(BaseModel):
         return self
 
 
-class AccountStatementJobSettings(BaseProcessorJobSettings):
+class AccountStatementJobSettings(BaseExecutorJobSettings):
     """Settings for the executor job."""
 
     downloader: DownloaderJobSettings = DownloaderJobSettings()
-    sender: TelegramSenderJobSettings = TelegramSenderJobSettings()
     save_local: SaveLocalSettings | None = None

@@ -1,12 +1,7 @@
 """Notifer job settings."""
 
-from app.source.repositories.processors.schema import BaseProcessorJobSettings
-from app.source.repositories.processors.sender.telegram.schema import (
-    TelegramSenderJobSettings,
-)
+from app.source.repositories.processors.executors.schema import BaseExecutorJobSettings
 
 
-class NotifierJobSettings(BaseProcessorJobSettings):
+class NotifierJobSettings(BaseExecutorJobSettings):
     """Settings for the notifier job."""
-
-    sender: TelegramSenderJobSettings = TelegramSenderJobSettings()

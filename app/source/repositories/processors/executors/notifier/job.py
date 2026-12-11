@@ -1,24 +1,20 @@
 """Job for downloading images from dashboard data and sending them via Telegram."""
 
-from typing import Any
 
 from dateutil.relativedelta import relativedelta
 
 from app.source.repositories.base.models import Debtor
 from app.source.repositories.commons.utils import DATE_FORMAT, current_datetime
-from app.source.repositories.processors.base import BaseProcessorJob
+from app.source.repositories.processors.executors.base import BaseExecutorJob
 from app.source.repositories.processors.executors.notifier.schema import (
     NotifierJobSettings,
-)
-from app.source.repositories.processors.sender.telegram.job import (
-    TelegramSenderJob,
 )
 from app.source.repositories.processors.sender.telegram.models import (
     DataModel,
 )
 
 
-class NotifierJob(BaseProcessorJob):
+class NotifierJob(BaseExecutorJob):
     """Job for sending notifications via Telegram."""
 
     def __init__(self, settings: NotifierJobSettings | dict):
@@ -26,7 +22,6 @@ class NotifierJob(BaseProcessorJob):
 
         super().__init__(settings)
         self.settings: NotifierJobSettings
-        self.sender: TelegramSenderJob = self._set_sender()
 
     def _set_next_payment_date(self) -> str:
         """Set the next payment date."""
@@ -37,10 +32,6 @@ class NotifierJob(BaseProcessorJob):
             base += relativedelta(months=1)
         payment_date = (base + relativedelta(days=7)).date()
         return payment_date.strftime(DATE_FORMAT)
-
-    def _set_sender(self) -> TelegramSenderJob:
-        """Set the sender job."""
-        return TelegramSenderJob(settings=self.settings.sender)
 
     def _send_message(self, debtor: Debtor) -> None:
         """Send a message via Telegram."""
@@ -64,23 +55,4 @@ class NotifierJob(BaseProcessorJob):
         for debtor in debtors:
             self.logger(f"{self}: Processing debtor {debtor}.")
             self._send_message(debtor=debtor)
-        self.logger(f"{self}: Finished processing debtors.")
-
-    def execute(
-        self,
-        debtors: list[Debtor | dict[str, str]],
-        **_kwargs: Any,
-    ) -> None:
-        """Execute the executor job."""
-
-        if not debtors:
-            self.logger(f"{self}: No debtors to process.", level="warning")
-            return
-
-        if isinstance(debtors[0], dict):
-            self.logger(f"{self}: Converting debtors to Debtor objects.")
-            debtors = [Debtor(**debtor) for debtor in debtors]
-
-        self.logger(f"{self}: Executor job started.")
-        self._process(debtors=debtors)
-        self.logger(f"{self}: Executor job completed.")
+        self.logger(f"{self}: All notifications have been sent.")

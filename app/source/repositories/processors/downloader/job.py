@@ -33,6 +33,6 @@ class DownloaderJob(BaseProcessorJob):
         self.logger(f"{self}: Finished downloading dashboard image for debtor: {debtor}")
         return response.content
 
-    def execute(self, debtor: str, **kwargs: Any) -> bytes:
+    def execute(self, debtor: str, **_kwargs: Any) -> bytes:
         """Execute the downloader job."""
         return self._get_dashboard_image(debtor=debtor)

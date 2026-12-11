@@ -1,1 +1,1 @@
-"""Grafana settings for the project."""
+"""Grafana infrastructure for the project."""
