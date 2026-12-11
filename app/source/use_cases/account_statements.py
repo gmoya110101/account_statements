@@ -1,19 +1,10 @@
 """Executor use case for processing jobs."""
 
-import argparse
-
-from dotenv import load_dotenv
-
 from app.source.app_settings import settings
-from app.source.repositories.processors.executors.account_statement.job import (
+from app.source.repositories.processors.executors.account_statements.job import (
     AccountStatementJob,
 )
 
-load_dotenv()
-
-parser = argparse.ArgumentParser(
-    description="Executes Account Statement Executor job.",
-)
 
 def main() -> None:
     """Main function for the executor use case."""
@@ -23,9 +14,8 @@ def main() -> None:
     telegram_base_url = settings.telegram.URL
     telegram_endpoint = settings.telegram.ENDPOINT
     telegram_token = settings.telegram.TOKEN
-    telegram_message= settings.telegram.MESSAGE
-
-    debtors = settings.global_vars.DEBTORS
+    telegram_message = settings.telegram.MESSAGE
+    debtor_ids = settings.global_vars.DEBTORS
 
     job = AccountStatementJob(
         settings={
@@ -39,9 +29,22 @@ def main() -> None:
                 "token": telegram_token,
                 "message": telegram_message,
             },
+            "reader": {
+                "connection": {
+                    "host": settings.postgres.HOST,
+                    "port": settings.postgres.PORT,
+                    "user": settings.postgres.USER,
+                    "password": settings.postgres.PASSWORD,
+                    "database": settings.postgres.DATABASE,
+                    "sslmode": settings.postgres.SSL_MODE,
+                },
+                "table": settings.postgres.TABLE,
+                "schema_name": settings.postgres.SCHEMA,
+            },
         }
     )
-    job.execute(debtors=debtors)
+    job.execute(debtor_ids=debtor_ids)
+
 
 if __name__ == "__main__":
     """Execute the account statement job."""
