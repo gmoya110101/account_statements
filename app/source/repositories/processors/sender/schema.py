@@ -1,7 +1,7 @@
 """Schema for sender implementations."""
 
-from app.source.repositories.base.schema import BaseSettings
+from app.source.repositories.processors.schema import BaseProcessorJobSettings
 
 
-class BaseSenderJobSettings(BaseSettings):
+class BaseSenderJobSettings(BaseProcessorJobSettings):
     """Base schema for sender job settings."""
