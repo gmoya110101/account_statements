@@ -2,7 +2,12 @@
 
 from pydantic import BaseModel
 
-from app.source.settings import GlobalSettings, GrafanaSettings, TelegramSettings
+from app.source.settings import (
+    GlobalSettings,
+    GrafanaSettings,
+    PostgresSettings,
+    TelegramSettings,
+)
 
 
 class AppSettings(BaseModel):
@@ -17,9 +22,12 @@ class AppSettings(BaseModel):
     global_vars: GlobalSettings
     """Global settings."""
 
+    postgres: PostgresSettings
+    """PostgreSQL settings."""
 
 settings = AppSettings(
     telegram=TelegramSettings(),
     grafana=GrafanaSettings(),
     global_vars=GlobalSettings(),
+    postgres=PostgresSettings(),
 )
